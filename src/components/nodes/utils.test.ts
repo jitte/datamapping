@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { Edge, Node } from '@xyflow/react'
-import { findNode, findEdge, edgeType, addNode } from './utils'
+import { findNode, findEdge, edgeType, addNode, updateNodeData, retypeEdges } from './utils'
 
 const makeNode = (id: string, country = ''): Node => ({
   id,
@@ -124,5 +124,53 @@ describe('addNode', () => {
     expect(result).toHaveLength(2)
     expect(result[0].id).toBe('old')
     expect(result[1].id).toBe('node_5')
+  })
+})
+
+// --- updateNodeData ---
+
+describe('updateNodeData', () => {
+  it('merges data into a copy of the target node', () => {
+    const nodes = [makeNode('a', 'JP'), makeNode('b')]
+    const result = updateNodeData(nodes, 'a', { name: 'Acme' })
+    expect(result[0].data).toEqual({ country: 'JP', name: 'Acme' })
+  })
+
+  it('does not mutate the original node or array', () => {
+    const nodes = [makeNode('a', 'JP'), makeNode('b')]
+    const original = nodes[0]
+    const result = updateNodeData(nodes, 'a', { country: 'US' })
+    expect(result).not.toBe(nodes)
+    expect(result[0]).not.toBe(original)
+    expect(original.data.country).toBe('JP')
+  })
+
+  it('keeps the order and identity of other nodes', () => {
+    const nodes = [makeNode('a'), makeNode('b'), makeNode('c')]
+    const result = updateNodeData(nodes, 'a', { country: 'US' })
+    expect(result.map((n) => n.id)).toEqual(['a', 'b', 'c'])
+    expect(result[1]).toBe(nodes[1])
+    expect(result[2]).toBe(nodes[2])
+  })
+})
+
+// --- retypeEdges ---
+
+describe('retypeEdges', () => {
+  it('recomputes edge types from the given nodes', () => {
+    const nodes = [makeNode('a', 'JP'), makeNode('b', 'US'), makeNode('c', 'US')]
+    const edges = [makeEdge('e1', 'a', 'b'), makeEdge('e2', 'b', 'c')]
+    const result = retypeEdges(edges, nodes)
+    expect(result.map((e) => e.type)).toEqual(['crossborder', 'domestic'])
+  })
+
+  it('copies changed edges and keeps unchanged ones', () => {
+    const nodes = [makeNode('a', 'JP'), makeNode('b', 'US')]
+    const unchanged = { ...makeEdge('e1', 'a', 'b'), type: 'crossborder' }
+    const changed = { ...makeEdge('e2', 'b', 'a'), type: 'domestic' }
+    const result = retypeEdges([unchanged, changed], nodes)
+    expect(result[0]).toBe(unchanged)
+    expect(result[1]).not.toBe(changed)
+    expect(changed.type).toBe('domestic')
   })
 })

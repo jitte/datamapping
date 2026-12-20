@@ -1,5 +1,5 @@
 import { useState, useContext } from 'react'
-import { useNodeId, Node } from '@xyflow/react'
+import { useNodeId } from '@xyflow/react'
 import { Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -16,8 +16,11 @@ import { Switch } from '@/components/ui/switch'
 
 import { DataFlowContext } from '@/lib/contexts'
 import { NodeConfigContext, NodeDataType } from '@/components/nodes/types'
-import { findNode } from '@/components/nodes/utils'
-import { edgeType } from '@/components/nodes/utils'
+import {
+  findNode,
+  updateNodeData,
+  retypeEdges,
+} from '@/components/nodes/utils'
 import { RoleCompoment } from './role'
 import { CountryComponent } from './country'
 import { NameComponent } from './name'
@@ -37,29 +40,10 @@ export function ConfigDialog({ data }: { data: NodeDataType }) {
     setOpen(false)
   }
 
-  function updateNodes(currentNode: Node) {
-    currentNode.data = nodeData
-    const otherNodes = nodes.filter(
-      (node: Node) => node.id !== nodeId
-    ) as Node[]
-    setNodes([...otherNodes, currentNode])
-  }
-
-  function updateEdges() {
-    console.log('at ConfigDialog/updateEdges', { edges })
-    for (const edge of edges) {
-      edge.type = edgeType(edge.source, edge.target, nodes)
-      console.log(`${edge.source} and ${edge.target} is ${edge.type}`)
-    }
-    console.log('at ConfigDialog/updateEdges', { edges })
-    setEdges([...edges])
-  }
-
   function handleSubmit() {
-    console.log('at: ConfigDialog/handleSubmit', nodeData)
-    const currentNode = findNode(nodes, nodeId)
-    updateNodes(currentNode)
-    updateEdges()
+    const updatedNodes = updateNodeData(nodes, nodeId, nodeData)
+    setNodes(updatedNodes)
+    setEdges(retypeEdges(edges, updatedNodes))
     setOpen(false)
   }
 
