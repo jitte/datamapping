@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 npm run dev      # Start dev server at http://localhost:5173
 npm run build    # TypeScript check + Vite build
-npm run lint     # ESLint (0 warnings allowed)
+npm run lint     # oxlint (0 warnings allowed)
 npm run test     # Vitest unit tests
 npm run test:e2e # Playwright smoke tests (requires running dev server)
 ```
