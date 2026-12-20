@@ -54,10 +54,11 @@
     "eslint-plugin-react-refresh": "^0.4.1",
     "jsdom": "^28.1.0",
     "typescript": "^5.0.4",
-    "vite": "^7.3.7",
+    "vite": "^7.3.8",
     "vitest": "^4.1.12"
   },
   "overrides": {
-    "postcss-selector-parser": "^7.1.6"
+    "postcss-selector-parser": "^7.1.6",
+    "glob": "^14.0.6"
   }
 }
