@@ -42,7 +42,7 @@ export default defineConfig({
   },
   test: {
     globals: false,
-    environment: 'jsdom',
+    environment: 'node',
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
   },
 })
