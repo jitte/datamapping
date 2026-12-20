@@ -126,6 +126,10 @@ function DataFlowView() {
   useEffect(() => {
     const project = projects.find((pj) => pj.id === currentProjectId)
     if (project) {
+      // Local nodes/edges are an editable copy of the persisted project
+      // (see CLAUDE.md "State Management"); syncing them from the store here
+      // is intentional.
+      // eslint-disable-next-line react/set-state-in-effect
       setNodes([...project.nodes])
       setEdges([...project.edges])
     }

@@ -21,8 +21,7 @@ import { useLocalStore } from '@/lib/store'
 import { NodeConfigContext, NodeDataType } from '../types'
 import { DataFlowContext } from '@/lib/contexts'
 import { CountryFlag } from '@/components/countries'
-import { findNode } from '../utils'
-import { edgeType } from '../utils'
+import { findNode, updateNodeData, retypeEdges } from '../utils'
 
 const PopoverContentCountry = ({
   country,
@@ -98,25 +97,10 @@ const CountryComponentShort = () => {
 
   const country = (currentNode.data as NodeDataType).country ?? ''
 
-  const updateNodes = (country: string) => {
-    const currentNode = findNode(nodes, nodeId)
-    currentNode.data.country = country
-    setNodes((nodes) => [
-      ...nodes.filter((node) => node.id !== nodeId),
-      currentNode,
-    ])
-  }
-
-  const updateEdges = () => {
-    for (const edge of edges) {
-      edge.type = edgeType(edge.source, edge.target, nodes)
-    }
-    setEdges([...edges])
-  }
-
   const handleSelect = (country: string) => {
-    updateNodes(country)
-    updateEdges()
+    const updatedNodes = updateNodeData(nodes, nodeId, { country })
+    setNodes(updatedNodes)
+    setEdges(retypeEdges(edges, updatedNodes))
     setNodeData({ ...nodeData, country })
     setOpen(false)
   }

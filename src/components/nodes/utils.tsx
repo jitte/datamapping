@@ -160,6 +160,26 @@ const edgeType = (source: string, target: string, nodes: Node[]) => {
   return sourceCountry === targetCountry ? 'domestic' : 'crossborder'
 }
 
+// Return a new nodes array in which the node `id` has `data` merged into a
+// copy of its data. Other nodes keep their identity. Never mutate nodes in
+// place: @xyflow/react detects changes by object identity.
+const updateNodeData = (
+  nodes: Node[],
+  id: string,
+  data: Record<string, unknown>
+): Node[] =>
+  nodes.map((node) =>
+    node.id === id ? { ...node, data: { ...node.data, ...data } } : node
+  )
+
+// Return a new edges array with every edge's type recomputed from `nodes`.
+// Edges whose type is unchanged keep their identity.
+const retypeEdges = (edges: Edge[], nodes: Node[]): Edge[] =>
+  edges.map((edge) => {
+    const type = edgeType(edge.source, edge.target, nodes)
+    return edge.type === type ? edge : { ...edge, type }
+  })
+
 export {
   findNode,
   findEdge,
@@ -171,4 +191,6 @@ export {
   selectEdges,
   addNode,
   edgeType,
+  updateNodeData,
+  retypeEdges,
 }

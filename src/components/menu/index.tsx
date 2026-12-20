@@ -20,10 +20,38 @@ import { useLocalStore } from '@/lib/store'
 import { DataFlowContext } from '@/lib/contexts'
 import { AutoLayout } from '@/lib/layout'
 
+function DebugInfo() {
+  const { layout, reactFlowInstance } = useContext(DataFlowContext)
+  const { preference } = useLocalStore()
+  const viewport = reactFlowInstance?.getViewport()
+  const vpx = viewport?.x
+  const vpy = viewport?.y
+  const vpz = viewport?.zoom
+  const centerX = AutoLayout.center.x.toFixed(2)
+  const centerY = AutoLayout.center.y.toFixed(2)
+
+  return preference.showDebugInfo ? (
+    <HoverCardContent className="bg-white/90">
+      <div className="text-xs text-left">
+        <h2>Reactflow Instance</h2>
+        <ul className="ml-2 text-gray-500">
+          <li>viewport: ({`${vpx}, ${vpy}, ${vpz}`})</li>
+          <li></li>
+        </ul>
+        <h2 className="mt-2">Auto Layout</h2>
+        <ul className="ml-2 text-gray-500">
+          <li>center: ({`${centerX}, ${centerY}`})</li>
+          <li>layoutWidth: {layout()?.layoutWidth.toFixed(2)}</li>
+          <li>layoutHeight: {layout()?.layoutHeight.toFixed(2)}</li>
+        </ul>
+      </div>
+    </HoverCardContent>
+  ) : null
+}
+
 export function MyMenubar() {
   const { nodes, setNodes, layout, setLayout, reactFlowInstance } =
     useContext(DataFlowContext)
-  const { preference } = useLocalStore()
 
   const handleTemperature = () => {
     if (reactFlowInstance) {
@@ -31,32 +59,6 @@ export function MyMenubar() {
       layout()?.trigger()
       setNodes([...nodes])
     }
-  }
-  const DebugInfo = () => {
-    const viewport = reactFlowInstance?.getViewport()
-    const vpx = viewport?.x
-    const vpy = viewport?.y
-    const vpz = viewport?.zoom
-    const centerX = AutoLayout.center.x.toFixed(2)
-    const centerY = AutoLayout.center.y.toFixed(2)
-
-    return preference.showDebugInfo ? (
-      <HoverCardContent className="bg-white/90">
-        <div className="text-xs text-left">
-          <h2>Reactflow Instance</h2>
-          <ul className="ml-2 text-gray-500">
-            <li>viewport: ({`${vpx}, ${vpy}, ${vpz}`})</li>
-            <li></li>
-          </ul>
-          <h2 className="mt-2">Auto Layout</h2>
-          <ul className="ml-2 text-gray-500">
-            <li>center: ({`${centerX}, ${centerY}`})</li>
-            <li>layoutWidth: {layout()?.layoutWidth.toFixed(2)}</li>
-            <li>layoutHeight: {layout()?.layoutHeight.toFixed(2)}</li>
-          </ul>
-        </div>
-      </HoverCardContent>
-    ) : null
   }
 
   return (

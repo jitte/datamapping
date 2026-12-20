@@ -126,7 +126,6 @@ const ImportProjects = () => {
   const [open, setOpen] = useState(false)
   const [preserve, setPreserve] = useState(true)
   const [preview, setPreview] = useState('')
-  let newProjects: ProjectType[] = []
 
   const handleUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const target = event.target
@@ -151,6 +150,7 @@ const ImportProjects = () => {
   }
 
   const handleImport = () => {
+    let newProjects: ProjectType[]
     try {
       newProjects = JSON.parse(preview) as ProjectType[]
     } catch {
