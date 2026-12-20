@@ -2,7 +2,6 @@
 // Migration complete: getTransformForBounds([x,y,scale]) → getViewportForBounds({x,y,zoom})
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import type { MockInstance } from 'vitest'
 
 vi.mock('@xyflow/react', () => ({
   getViewportForBounds: vi.fn().mockReturnValue({ x: 10, y: 20, zoom: 0.5 }),
@@ -20,22 +19,47 @@ import { downloadImage } from './image'
 const mockBounds = { x: 0, y: 0, width: 800, height: 600 }
 
 describe('downloadImage', () => {
-  let viewport: HTMLElement
-  let clickSpy: MockInstance<() => void>
+  // Tests run in the node environment (no jsdom): stub only the DOM surface
+  // downloadImage touches — querySelector for the viewport and an <a> element
+  // whose click() triggers the download.
+  const viewport = { className: 'react-flow__viewport' }
+  let anchor: { attributes: Record<string, string>; setAttribute: ReturnType<typeof vi.fn>; click: ReturnType<typeof vi.fn> }
+  let querySelector: ReturnType<typeof vi.fn>
 
   beforeEach(() => {
-    viewport = document.createElement('div')
-    viewport.className = 'react-flow__viewport'
-    document.body.appendChild(viewport)
     vi.clearAllMocks()
-    // downloadImage triggers the download via <a>.click(); jsdom implements no
-    // navigation, so stub it to keep the "Not implemented" noise out of the output.
-    clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined)
+    anchor = {
+      attributes: {},
+      setAttribute: vi.fn((name: string, value: string) => {
+        anchor.attributes[name] = value
+      }),
+      click: vi.fn(),
+    }
+    querySelector = vi.fn().mockReturnValue(viewport)
+    vi.stubGlobal('document', {
+      querySelector,
+      createElement: vi.fn().mockReturnValue(anchor),
+    })
   })
 
   afterEach(() => {
-    document.body.removeChild(viewport)
-    clickSpy.mockRestore()
+    vi.unstubAllGlobals()
+  })
+
+  it('passes the .react-flow__viewport element to the converter', async () => {
+    downloadImage(mockBounds, 'png')
+    await vi.waitFor(() => expect(toPng).toHaveBeenCalled())
+    expect(querySelector).toHaveBeenCalledWith('.react-flow__viewport')
+    expect(vi.mocked(toPng).mock.calls[0][0]).toBe(viewport)
+  })
+
+  it('downloads the data URL via a link named reactflow.<format>', async () => {
+    downloadImage(mockBounds, 'svg')
+    await vi.waitFor(() => expect(anchor.click).toHaveBeenCalled())
+    expect(anchor.attributes).toEqual({
+      download: 'reactflow.svg',
+      href: 'data:image/svg+xml,mock',
+    })
   })
 
   it('calls getViewportForBounds with nodesBounds, width, height, minZoom=0.2, maxZoom=2, padding=0.1', () => {
